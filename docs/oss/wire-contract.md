@@ -4,8 +4,8 @@ Paired repos:
 
 | Role | Repo | Default port |
 |------|------|--------------|
-| Web (Next.js) | [my-fundraise-web](https://github.com/Luckee-Core/my-fundraise-web) | 3000 |
-| API (Express) | [my-fundraise-express-server](https://github.com/Luckee-Core/my-fundraise-express-server) | 3009 |
+| Web (Next.js) | [my-fundraise-web](https://github.com/Luckee-Core/my-fundraise-web) | 3018 |
+| API (Express) | [my-fundraise-express-server](https://github.com/Luckee-Core/my-fundraise-express-server) | 3019 |
 
 Governance template: [mentorai-server oss-web-express-wire-contract.md §10](https://github.com/Luckee-Core/mentorai-server/blob/main/data/open-source/oss-web-express-wire-contract.md).
 
@@ -17,7 +17,7 @@ Governance template: [mentorai-server oss-web-express-wire-contract.md §10](htt
 
 | Variable | Client-visible? | Required | Purpose |
 |----------|-----------------|----------|---------|
-| `NEXT_PUBLIC_SERVER_URL` | Yes | Rec (dev default `http://localhost:3009`) | Express base URL |
+| `NEXT_PUBLIC_SERVER_URL` | Yes | Rec (dev default `http://localhost:3019`) | Express base URL |
 | `NEXT_PUBLIC_API_URL` | Yes | No | Legacy fallback for Express URL in production |
 | `NEXT_PUBLIC_DEV_USER_ID` | Yes | For AI features | User id sent to investor-extract and slide studio |
 
@@ -25,7 +25,7 @@ Governance template: [mentorai-server oss-web-express-wire-contract.md §10](htt
 
 | Variable | Required | Purpose |
 |----------|----------|---------|
-| `PORT` | No (default 3009) | Listen port |
+| `PORT` | No (default 3019) | Listen port |
 | `SUPABASE_URL` | Yes | Database |
 | `SUPABASE_SERVICE_ROLE_KEY` | Yes | Server-side Supabase client |
 | `ANTHROPIC_API_KEY` | For AI | Investor extract + slide studio |

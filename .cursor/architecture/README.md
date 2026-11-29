@@ -1,6 +1,6 @@
 # Architecture Documentation
 
-ADRs for **express-server-template** and apps created from it.
+ADRs for **my-fundraise-express-server** (express-server-template conventions + product routers).
 
 ## ADR index
 
@@ -11,8 +11,12 @@ ADRs for **express-server-template** and apps created from it.
 5. [005 – Edge functions & Railway boundaries](./005-edge-functions-railway-only.md) — Edge → Railway only.
 6. [006 – Logging & error response standards](./006-logging-and-error-response-standards.md) — Emoji logging, response shape.
 7. [007 – Starter template layout](./007-starter-template-layout.md) — Shipped `src/services/` tree.
-9. [009 – Entity routers in `src/data/`](./009-api-data-entity-routers.md) — HTTP handlers colocated with CRUD.
+8. [008 – Domain models (`src/model`)](./008-domain-models.md) — table row + write-input types in `src/model/{entity}/`; never `src/data/{table}/types.ts`.
+9. [009 – Storage / API split](./009-storage-api-split.md) — canonical storage invoke; no Supabase in this repo.
+10. [010 – No SQL functions](./010-no-sql-functions.md) — Tables/migrations only; no DB functions.
+11. [011 – Entity routers in `src/data/`](./011-api-data-entity-routers.md) — HTTP handlers colocated with CRUD.
 12. [012 – API docs catalog](./012-api-docs-catalog.md) — `GET /api-docs.json`.
+13. [013 – AI pipelines & background jobs](./013-ai-pipelines-and-background-jobs.md) — run row + polling, staged `processX()`, `generateStructured`, model config, cost.
 
 ## How to use
 

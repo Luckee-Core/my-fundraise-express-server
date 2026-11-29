@@ -1,18 +1,12 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+
+import { invokeCanonicalDataOperation } from '../../services/canonical-data-client/invoke-canonical-data-operation';
+import type { CanonicalDataClient } from '../../services/canonical-data-client/types';
 
 /** Inserts a firm-profile extract response row. */
 export const insertInvestorFirmProfileExtractResponse = async (
-  supabase: SupabaseClient,
-  id: string,
+  client: CanonicalDataClient, id: string,
   structured: unknown,
 ): Promise<void> => {
   console.log('💾 insertInvestorFirmProfileExtractResponse', { id });
-  const now = new Date().toISOString();
-  const { error } = await supabase.from('investor_firm_profile_extract_responses').insert({
-    id,
-    structured,
-    created_at: now,
-    updated_at: now,
-  });
-  if (error) throw new Error(error.message);
+  await invokeCanonicalDataOperation<void>(client, 'insertInvestorFirmProfileExtractResponse', [id, structured]);
 };

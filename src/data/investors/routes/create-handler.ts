@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { getManagedSupabaseClient } from '../../../services/managed';
+import { getManagedCanonicalDataClient } from '../../../services/managed';
 import { isUuid } from '../../../utils/validation';
 import { createInvestor } from '../create';
 
@@ -8,8 +8,8 @@ import { createInvestor } from '../create';
  */
 export const createInvestorHandler = async (req: Request, res: Response): Promise<void> => {
   console.log('📥 POST /api/data/investors');
-  const supabase = getManagedSupabaseClient();
-  if (!supabase) {
+  const client = getManagedCanonicalDataClient();
+  if (!client) {
     res.status(500).json({ success: false, error: 'Service unavailable' });
     return;
   }
@@ -20,7 +20,7 @@ export const createInvestorHandler = async (req: Request, res: Response): Promis
     return;
   }
   try {
-    const data = await createInvestor(supabase, {
+    const data = await createInvestor(client, {
       name,
       firm: typeof body.firm === 'string' ? body.firm : null,
       thesisNotes: typeof body.thesisNotes === 'string' ? body.thesisNotes : null,

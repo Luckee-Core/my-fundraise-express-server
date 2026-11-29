@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { getManagedSupabaseClient } from '../../../services/managed';
+import { getManagedCanonicalDataClient } from '../../../services/managed';
 import { listBusinessContextSectionsByUserId } from '../list-by-user-id';
 
 /** GET /api/data/business-context-sections?userId= */
@@ -8,8 +8,8 @@ export const listBusinessContextSectionsHandler = async (
   res: Response,
 ): Promise<void> => {
   console.log('📥 GET /api/data/business-context-sections');
-  const supabase = getManagedSupabaseClient();
-  if (!supabase) {
+  const client = getManagedCanonicalDataClient();
+  if (!client) {
     res.status(500).json({ success: false, error: 'Service unavailable' });
     return;
   }
@@ -19,7 +19,7 @@ export const listBusinessContextSectionsHandler = async (
     return;
   }
   try {
-    const data = await listBusinessContextSectionsByUserId(supabase, userId);
+    const data = await listBusinessContextSectionsByUserId(client, userId);
     console.log('📤 GET /api/data/business-context-sections');
     res.status(200).json({ success: true, data });
   } catch (error) {

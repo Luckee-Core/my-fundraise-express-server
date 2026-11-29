@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { CanonicalDataClient } from '../../services/canonical-data-client/types';
 import { createPitchDeck } from '../../data/pitch-decks/create';
 import { createPitchDeckSlide } from '../../data/pitch-deck-slides/create';
 import {
@@ -16,11 +16,11 @@ export type SeedDeckEPitchDeckResult = {
 
 /** Creates Deck E pitch deck with pre-filled slide TSX. */
 export const seedDeckEPitchDeck = async (
-  supabase: SupabaseClient,
+  client: CanonicalDataClient,
   userId: string,
 ): Promise<SeedDeckEPitchDeckResult> => {
   console.log('💾 seedDeckEPitchDeck', { userId });
-  const deck = await createPitchDeck(supabase, {
+  const deck = await createPitchDeck(client, {
     name: DECK_E_NAME,
     deckType: 'intro_screener',
     createdByUserId: userId,
@@ -29,7 +29,7 @@ export const seedDeckEPitchDeck = async (
   let slidesUpserted = 0;
   for (let i = 0; i < DECK_E_SLIDE_ORDER.length; i += 1) {
     const templateKey = DECK_E_SLIDE_ORDER[i];
-    await createPitchDeckSlide(supabase, {
+    await createPitchDeckSlide(client, {
       pitchDeckId: deck.id,
       title: DECK_E_SLIDE_TITLES[templateKey],
       templateKey,

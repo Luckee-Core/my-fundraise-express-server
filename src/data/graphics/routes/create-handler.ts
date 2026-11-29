@@ -1,13 +1,13 @@
 import type { Request, Response } from 'express';
-import { getManagedSupabaseClient } from '../../../services/managed';
+import { getManagedCanonicalDataClient } from '../../../services/managed';
 import { isUuid } from '../../../utils/validation';
 import { createGraphic } from '../create';
 
 /** POST /api/data/graphics */
 export const createGraphicHandler = async (req: Request, res: Response): Promise<void> => {
   console.log('📥 POST /api/data/graphics');
-  const supabase = getManagedSupabaseClient();
-  if (!supabase) {
+  const client = getManagedCanonicalDataClient();
+  if (!client) {
     res.status(500).json({ success: false, error: 'Service unavailable' });
     return;
   }
@@ -16,7 +16,7 @@ export const createGraphicHandler = async (req: Request, res: Response): Promise
   const canvasWidthPx = typeof body.canvasWidthPx === 'number' ? body.canvasWidthPx : 1080;
   const canvasHeightPx = typeof body.canvasHeightPx === 'number' ? body.canvasHeightPx : 1080;
   try {
-    const data = await createGraphic(supabase, {
+    const data = await createGraphic(client, {
       title,
       canvasWidthPx,
       canvasHeightPx,

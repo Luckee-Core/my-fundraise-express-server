@@ -6,10 +6,3 @@ export { patchGraphicStudioDraft, patchGraphicGenerationMetadata } from './patch
 export { deleteGraphic } from './delete';
 export { mapGraphicRow } from './map-graphic-row';
 export { createGraphicsRouter } from './router';
-export type {
-  Graphic,
-  GraphicRow,
-  GraphicGenerationStatus,
-  CreateGraphicInput,
-  UpdateGraphicDetailsInput,
-} from './types';

@@ -1,10 +1,10 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { CanonicalDataClient } from '../canonical-data-client/types';
 import {
   listPitchDeckSlideStudioExchangesForDeckSlide,
   listPitchDeckSlideStudioRequestsByIds,
   listPitchDeckSlideStudioResponsesByIds,
-  type PitchDeckSlideStudioExchangeRow,
 } from '../../data/pitch-deck-slide-studio';
+import type { PitchDeckSlideStudioExchangeRow } from '../../model/pitch-deck-slide-studio';
 
 export type PitchDeckSlideStudioLedgerTurn = {
   exchangeId: string;
@@ -28,13 +28,13 @@ const assistantTextFromStructured = (structured: Record<string, unknown>): strin
  * Maps DB rows to UI-friendly ledger turns (chronological order).
  */
 export const buildPitchDeckSlideStudioLedgerTurns = async (
-  supabase: SupabaseClient,
+  client: CanonicalDataClient,
   pitchDeckId: string,
   slideKey: string,
   limit: number,
 ): Promise<PitchDeckSlideStudioLedgerTurn[]> => {
   const exchanges = await listPitchDeckSlideStudioExchangesForDeckSlide(
-    supabase,
+    client,
     pitchDeckId,
     slideKey,
     limit,
@@ -45,8 +45,8 @@ export const buildPitchDeckSlideStudioLedgerTurns = async (
   const responseIds = exchanges.map((e) => e.response_id).filter((id): id is string => Boolean(id));
 
   const [reqRows, resRows] = await Promise.all([
-    listPitchDeckSlideStudioRequestsByIds(supabase, requestIds),
-    listPitchDeckSlideStudioResponsesByIds(supabase, responseIds),
+    listPitchDeckSlideStudioRequestsByIds(client, requestIds),
+    listPitchDeckSlideStudioResponsesByIds(client, responseIds),
   ]);
   const reqById = new Map(reqRows.map((r) => [r.id, r]));
   const resById = new Map(resRows.map((r) => [r.id, r]));

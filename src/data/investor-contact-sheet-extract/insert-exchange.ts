@@ -1,9 +1,10 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+
+import { invokeCanonicalDataOperation } from '../../services/canonical-data-client/invoke-canonical-data-operation';
+import type { CanonicalDataClient } from '../../services/canonical-data-client/types';
 
 /** Inserts a contact-sheet extract exchange row. */
 export const insertInvestorContactSheetExtractExchange = async (
-  supabase: SupabaseClient,
-  params: {
+  client: CanonicalDataClient, params: {
     id: string;
     userId: string;
     investorId: string;
@@ -16,21 +17,6 @@ export const insertInvestorContactSheetExtractExchange = async (
     status: 'completed' | 'failed' | 'pending';
   },
 ): Promise<void> => {
-  console.log('💾 insertInvestorContactSheetExtractExchange', { id: params.id });
-  const now = new Date().toISOString();
-  const { error } = await supabase.from('investor_contact_sheet_extract_exchanges').insert({
-    id: params.id,
-    user_id: params.userId,
-    investor_id: params.investorId,
-    request_id: params.requestId,
-    response_id: params.responseId,
-    input_tokens: params.inputTokens,
-    output_tokens: params.outputTokens,
-    total_tokens: params.totalTokens,
-    model_used: params.modelUsed,
-    status: params.status,
-    created_at: now,
-    updated_at: now,
-  });
-  if (error) throw new Error(error.message);
+  console.log('💾 insertInvestorContactSheetExtractExchange', { params });
+  await invokeCanonicalDataOperation<void>(client, 'insertInvestorContactSheetExtractExchange', [params]);
 };

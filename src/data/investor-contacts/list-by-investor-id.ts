@@ -1,17 +1,11 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
-import type { InvestorContactRow } from './types';
+import type { InvestorContactRow } from '../../model/investor-contact';
+import { invokeCanonicalDataOperation } from '../../services/canonical-data-client/invoke-canonical-data-operation';
+import type { CanonicalDataClient } from '../../services/canonical-data-client/types';
 
 /**
  * Lists investor contacts, optionally filtered by investor_id.
  */
 export const listInvestorContactsByInvestorId = async (
-  supabase: SupabaseClient,
-  investorId?: string,
-): Promise<InvestorContactRow[]> => {
-  console.log('💾 listInvestorContactsByInvestorId', { investorId });
-  let query = supabase.from('investor_contacts').select('*').order('created_at', { ascending: false });
-  if (investorId) query = query.eq('investor_id', investorId);
-  const { data, error } = await query;
-  if (error) throw new Error(`Failed to fetch investor contacts: ${error.message}`);
-  return (data ?? []) as InvestorContactRow[];
-};
+  client: CanonicalDataClient, investorId?: string,
+): Promise<InvestorContactRow[]> =>
+  invokeCanonicalDataOperation<InvestorContactRow[]>(client, 'listInvestorContactsByInvestorId', [investorId]);

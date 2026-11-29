@@ -1,5 +1,5 @@
+import type { CanonicalDataClient } from '../canonical-data-client/types';
 import type Anthropic from '@anthropic-ai/sdk';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { randomUUID } from 'node:crypto';
 import { getInvestorById } from '../../data/investors';
 import {
@@ -68,7 +68,7 @@ const parseExtraction = (raw: string): InvestorContactSheetExtraction => {
 };
 
 const persistOutcome = async (
-  supabase: SupabaseClient,
+  client: CanonicalDataClient,
   params: {
     userId: string;
     investorId: string;
@@ -80,11 +80,11 @@ const persistOutcome = async (
   },
 ): Promise<{ responseId: string; exchangeId: string }> => {
   const responseId = randomUUID();
-  await insertInvestorContactSheetExtractResponse(supabase, responseId, params.structured);
+  await insertInvestorContactSheetExtractResponse(client, responseId, params.structured);
   const exchangeId = randomUUID();
   const inputTokens = params.usage?.input_tokens ?? 0;
   const outputTokens = params.usage?.output_tokens ?? 0;
-  await insertInvestorContactSheetExtractExchange(supabase, {
+  await insertInvestorContactSheetExtractExchange(client, {
     id: exchangeId,
     userId: params.userId,
     investorId: params.investorId,
@@ -96,7 +96,7 @@ const persistOutcome = async (
     modelUsed: params.modelUsed,
     status: params.status,
   });
-  await updateInvestorContactSheetExtractRequest(supabase, params.requestId, {
+  await updateInvestorContactSheetExtractRequest(client, params.requestId, {
     responseId,
     status: params.status === 'completed' ? 'completed' : 'failed',
   });
@@ -107,7 +107,7 @@ const persistOutcome = async (
  * Runs contact-sheet extraction for an investor.
  */
 export const processExtractContacts = async (
-  supabase: SupabaseClient,
+  client: CanonicalDataClient,
   anthropic: Anthropic | null,
   params: { userId: string; investorId: string; textBlob: string },
 ): Promise<ProcessExtractInvestorContactsResult> => {
@@ -115,11 +115,11 @@ export const processExtractContacts = async (
   if (!text) throw new Error('textBlob is required');
   if (text.length > MAX_TEXT_LENGTH) throw new Error(`Text is too long (max ${MAX_TEXT_LENGTH} characters)`);
 
-  const investor = await getInvestorById(supabase, params.investorId);
+  const investor = await getInvestorById(client, params.investorId);
   if (!investor) throw new Error('Investor not found');
 
   const requestId = randomUUID();
-  await insertInvestorContactSheetExtractRequest(supabase, {
+  await insertInvestorContactSheetExtractRequest(client, {
     id: requestId,
     userId: params.userId,
     investorId: params.investorId,
@@ -130,7 +130,7 @@ export const processExtractContacts = async (
   const modelUsed = modelConfig.model;
 
   if (!anthropic) {
-    await persistOutcome(supabase, {
+    await persistOutcome(client, {
       userId: params.userId,
       investorId: params.investorId,
       requestId,
@@ -161,7 +161,7 @@ export const processExtractContacts = async (
   } catch (e: unknown) {
     const msg = e instanceof Error ? e.message : 'Model request failed';
     console.error('❌ processExtractContacts model:', e);
-    await persistOutcome(supabase, {
+    await persistOutcome(client, {
       userId: params.userId,
       investorId: params.investorId,
       requestId,
@@ -178,7 +178,7 @@ export const processExtractContacts = async (
     extraction = parseExtraction(responseText);
   } catch (e: unknown) {
     const msg = e instanceof Error ? e.message : 'Invalid JSON from model';
-    await persistOutcome(supabase, {
+    await persistOutcome(client, {
       userId: params.userId,
       investorId: params.investorId,
       requestId,
@@ -190,7 +190,7 @@ export const processExtractContacts = async (
     throw new Error('Model returned invalid JSON');
   }
 
-  const { responseId, exchangeId } = await persistOutcome(supabase, {
+  const { responseId, exchangeId } = await persistOutcome(client, {
     userId: params.userId,
     investorId: params.investorId,
     requestId,

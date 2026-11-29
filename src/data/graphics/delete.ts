@@ -1,8 +1,11 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+
+import { invokeCanonicalDataOperation } from '../../services/canonical-data-client/invoke-canonical-data-operation';
+import type { CanonicalDataClient } from '../../services/canonical-data-client/types';
 
 /** Deletes a graphic by id. */
-export const deleteGraphic = async (supabase: SupabaseClient, graphicId: string): Promise<void> => {
+export const deleteGraphic = async (
+  client: CanonicalDataClient, graphicId: string,
+): Promise<void> => {
   console.log('💾 deleteGraphic', { graphicId });
-  const { error } = await supabase.from('image_graphics').delete().eq('id', graphicId);
-  if (error) throw new Error(error.message);
+  await invokeCanonicalDataOperation<void>(client, 'deleteGraphic', [graphicId]);
 };

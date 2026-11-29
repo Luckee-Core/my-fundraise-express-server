@@ -1,4 +1,4 @@
-# 009 – Entity routers in `src/data/`
+# 011 – Entity routers in `src/data/`
 
 My Fundraise Express places **HTTP handlers** alongside CRUD in `src/data/{entity}/routes/` rather than in `src/services/{feature}/routes/`.
 
@@ -21,7 +21,7 @@ src/services/
 
 ## Why
 
-This repo bootstrapped from an early data-router pattern where entity HTTP lived next to Supabase CRUD. Business orchestration (`processX`) still belongs in `src/services/` when shared across handlers.
+This repo bootstrapped from an early data-router pattern where entity HTTP lived next to CRUD (originally Supabase; now storage invoke per [009](./009-storage-api-split.md)). Business orchestration (`processX`) still belongs in `src/services/` when shared across handlers.
 
 ## Wire contract
 

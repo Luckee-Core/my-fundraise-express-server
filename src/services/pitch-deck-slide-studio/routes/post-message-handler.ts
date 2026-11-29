@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { getManagedSupabaseClient, getManagedAnthropicClient } from '../../managed';
+import { getManagedCanonicalDataClient, getManagedAnthropicClient } from '../../managed';
 import { getPitchDeckById } from '../../../data/pitch-decks';
 import {
   listPitchDeckSlideStudioExchangesForDeckSlide,
@@ -34,14 +34,14 @@ export const postMessageHandler = async (req: Request, res: Response): Promise<v
     return;
   }
 
-  const supabase = getManagedSupabaseClient();
-  if (!supabase) {
+  const client = getManagedCanonicalDataClient();
+  if (!client) {
     res.status(500).json({ success: false, error: 'Service unavailable' });
     return;
   }
 
   try {
-    const deck = await getPitchDeckById(supabase, pitchDeckId);
+    const deck = await getPitchDeckById(client, pitchDeckId);
     if (!deck) {
       res.status(404).json({ success: false, error: 'Pitch deck not found' });
       return;
@@ -49,7 +49,7 @@ export const postMessageHandler = async (req: Request, res: Response): Promise<v
 
     const anthropic = getManagedAnthropicClient();
     await processPitchDeckSlideStudioChat(
-      supabase,
+      client,
       anthropic,
       userId,
       pitchDeckId,
@@ -57,7 +57,7 @@ export const postMessageHandler = async (req: Request, res: Response): Promise<v
       content.trim(),
     );
 
-    const latest = await listPitchDeckSlideStudioExchangesForDeckSlide(supabase, pitchDeckId, slideKey, 1);
+    const latest = await listPitchDeckSlideStudioExchangesForDeckSlide(client, pitchDeckId, slideKey, 1);
     const ex = latest[0];
     if (!ex) {
       res.status(500).json({ success: false, error: 'Failed to read exchange after chat' });
@@ -65,9 +65,9 @@ export const postMessageHandler = async (req: Request, res: Response): Promise<v
     }
 
     const [reqRows, resRows] = await Promise.all([
-      listPitchDeckSlideStudioRequestsByIds(supabase, [ex.request_id]),
+      listPitchDeckSlideStudioRequestsByIds(client, [ex.request_id]),
       ex.response_id
-        ? listPitchDeckSlideStudioResponsesByIds(supabase, [ex.response_id])
+        ? listPitchDeckSlideStudioResponsesByIds(client, [ex.response_id])
         : Promise.resolve([]),
     ]);
     const userRow = reqRows[0];

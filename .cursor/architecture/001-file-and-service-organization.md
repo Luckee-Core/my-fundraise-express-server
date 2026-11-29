@@ -16,13 +16,15 @@ Express servers in this template organize **HTTP and business logic** under `src
 
 ```text
 src/
+  model/                         # table row + write-input types ([008](./008-domain-models.md))
+    user/
+      index.ts
   data/                          # CRUD only — one folder per database table
     users/
       get-user-by-id.ts
       create-user.ts
       update-user-by-id.ts
       delete-user-by-id.ts
-      types.ts                   # optional row/DTO types for this table
       index.ts
     orders/
       insert-order.ts

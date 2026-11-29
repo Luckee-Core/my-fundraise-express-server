@@ -1,13 +1,13 @@
 import type { Request, Response } from 'express';
-import { getManagedSupabaseClient } from '../../../services/managed';
+import { getManagedCanonicalDataClient } from '../../../services/managed';
 import { isUuid } from '../../../utils/validation';
 import { createPitchDeck } from '../create';
 
 /** POST /api/data/pitch-decks */
 export const createPitchDeckHandler = async (req: Request, res: Response): Promise<void> => {
   console.log('📥 POST /api/data/pitch-decks');
-  const supabase = getManagedSupabaseClient();
-  if (!supabase) {
+  const client = getManagedCanonicalDataClient();
+  if (!client) {
     res.status(500).json({ success: false, error: 'Service unavailable' });
     return;
   }
@@ -19,7 +19,7 @@ export const createPitchDeckHandler = async (req: Request, res: Response): Promi
   }
   const deckType = body.deckType === 'investor_deep_dive' ? 'investor_deep_dive' : 'intro_screener';
   try {
-    const data = await createPitchDeck(supabase, {
+    const data = await createPitchDeck(client, {
       name,
       deckType,
       createdByUserId: typeof body.createdByUserId === 'string' ? body.createdByUserId : null,

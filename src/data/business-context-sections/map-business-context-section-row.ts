@@ -1,4 +1,4 @@
-import type { BusinessContextSection, BusinessContextSectionRow } from './types';
+import type { BusinessContextSection, BusinessContextSectionRow } from '../../model/business-context-section';
 
 /** Maps a database row to API shape. */
 export const mapBusinessContextSectionRow = (

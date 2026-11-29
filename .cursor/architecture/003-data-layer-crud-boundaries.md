@@ -25,7 +25,7 @@ Database access must stay isolated from HTTP handlers and business logic. **`src
 1. Each file in `src/data/{table}/` exports exactly one CRUD function.
 2. File names describe the action (`get-user-by-id.ts`, `create-user.ts`, …).
 3. Every function has JSDoc.
-4. Optional `types.ts` in the same table folder for row types.
+4. **No `types.ts` in the table folder.** Row and write-input types live in `src/model/{entity}/` ([008](./008-domain-models.md)).
 
 ### 3) What is forbidden in `src/data/`
 
@@ -62,7 +62,9 @@ src/
     users/                       # table name = folder name
       get-user-by-id.ts
       create-user.ts
-      types.ts
+      index.ts
+  model/
+    user/
       index.ts
   services/
     users/
@@ -79,7 +81,7 @@ src/
 
 ```ts
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { UserRow } from './types';
+import type { UserRow } from '../../model/user';
 
 /**
  * Fetches one user row by ID.

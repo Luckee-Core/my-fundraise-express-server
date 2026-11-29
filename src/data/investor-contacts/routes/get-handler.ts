@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { getManagedSupabaseClient } from '../../../services/managed';
+import { getManagedCanonicalDataClient } from '../../../services/managed';
 import { isUuid } from '../../../utils/validation';
 import { getInvestorContactById } from '../get-by-id';
 
@@ -11,13 +11,13 @@ export const getInvestorContactHandler = async (req: Request, res: Response): Pr
     res.status(400).json({ success: false, error: 'Valid contact id is required' });
     return;
   }
-  const supabase = getManagedSupabaseClient();
-  if (!supabase) {
+  const client = getManagedCanonicalDataClient();
+  if (!client) {
     res.status(500).json({ success: false, error: 'Service unavailable' });
     return;
   }
   try {
-    const data = await getInvestorContactById(supabase, id);
+    const data = await getInvestorContactById(client, id);
     if (!data) {
       res.status(404).json({ success: false, error: 'Investor contact not found' });
       return;

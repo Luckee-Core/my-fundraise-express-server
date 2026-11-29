@@ -7,13 +7,18 @@ import { createDataRouter } from './src/data/router';
 import { createPitchDeckSlideStudioRouter } from './src/services/pitch-deck-slide-studio';
 import { createInvestorExtractRouter } from './src/services/investor-extract';
 import { createBusinessContextRouter } from './src/services/business-context';
+import {
+  createInvestorDiscoveryRouter,
+  processRecoverInterruptedDiscoveryRuns,
+} from './src/services/investor-discovery';
+import { getManagedCanonicalDataClient } from './src/services/managed';
 import { createApiDocsRouter } from './src/services/api-docs';
 import { startServer } from './src/services/server';
 
 dotenv.config();
 
 const app = express();
-const PORT = Number(process.env.PORT) || 3009;
+const PORT = Number(process.env.PORT) || 3019;
 
 setupEarlyMiddleware(app);
 app.use('/', createHealthRouter());
@@ -35,8 +40,14 @@ const bootstrap = async (): Promise<void> => {
   app.use('/api/business-context', createBusinessContextRouter());
   console.log('✅ [bootstrap] Business context API mounted at /api/business-context');
 
+  app.use('/api/investor-discovery', createInvestorDiscoveryRouter());
+  console.log('✅ [bootstrap] Investor discovery API mounted at /api/investor-discovery');
+
   app.use('/', createApiDocsRouter());
   console.log('✅ [bootstrap] API docs mounted at GET /api-docs.json');
+
+  const dataClient = getManagedCanonicalDataClient();
+  if (dataClient) void processRecoverInterruptedDiscoveryRuns(dataClient);
 
   setupErrorHandling(app);
   startServer(app, {

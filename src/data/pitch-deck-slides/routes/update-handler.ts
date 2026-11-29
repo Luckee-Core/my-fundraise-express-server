@@ -1,13 +1,13 @@
 import type { Request, Response } from 'express';
-import { getManagedSupabaseClient } from '../../../services/managed';
+import { getManagedCanonicalDataClient } from '../../../services/managed';
 import { isUuid } from '../../../utils/validation';
 import { updatePitchDeckSlide } from '../update';
 
 /** PATCH /api/data/pitch-deck-slides/:id */
 export const updatePitchDeckSlideHandler = async (req: Request, res: Response): Promise<void> => {
   console.log('📥 PATCH /api/data/pitch-deck-slides/:id');
-  const supabase = getManagedSupabaseClient();
-  if (!supabase) {
+  const client = getManagedCanonicalDataClient();
+  if (!client) {
     res.status(500).json({ success: false, error: 'Service unavailable' });
     return;
   }
@@ -30,7 +30,7 @@ export const updatePitchDeckSlideHandler = async (req: Request, res: Response): 
       ? (body.contentJson as Record<string, unknown>)
       : undefined;
   try {
-    const data = await updatePitchDeckSlide(supabase, {
+    const data = await updatePitchDeckSlide(client, {
       id,
       title,
       templateKey,

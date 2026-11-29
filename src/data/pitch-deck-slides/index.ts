@@ -5,9 +5,3 @@ export { updatePitchDeckSlide } from './update';
 export { reorderPitchDeckSlides } from './reorder';
 export { deletePitchDeckSlide } from './delete';
 export { createPitchDeckSlidesRouter } from './router';
-export type {
-  PitchDeckSlideRow,
-  CreatePitchDeckSlideInput,
-  UpdatePitchDeckSlideInput,
-  ReorderPitchDeckSlidesInput,
-} from './types';

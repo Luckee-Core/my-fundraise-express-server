@@ -1,19 +1,11 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
-import type { InvestorRow } from './types';
+import type { InvestorRow } from '../../model/investor';
+import { invokeCanonicalDataOperation } from '../../services/canonical-data-client/invoke-canonical-data-operation';
+import type { CanonicalDataClient } from '../../services/canonical-data-client/types';
 
 /**
  * Fetches a single investor by primary key.
  */
 export const getInvestorById = async (
-  supabase: SupabaseClient,
-  id: string,
-): Promise<InvestorRow | null> => {
-  console.log('💾 getInvestorById', { id });
-  const { data, error } = await supabase.from('investors').select('*').eq('id', id).maybeSingle();
-
-  if (error) {
-    throw new Error(`Failed to fetch investor: ${error.message}`);
-  }
-
-  return (data ?? null) as InvestorRow | null;
-};
+  client: CanonicalDataClient, id: string,
+): Promise<InvestorRow | null> =>
+invokeCanonicalDataOperation<InvestorRow | null>(client, 'getInvestorById', [id]);

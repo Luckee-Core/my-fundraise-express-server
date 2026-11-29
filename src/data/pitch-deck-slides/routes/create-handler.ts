@@ -1,13 +1,13 @@
 import type { Request, Response } from 'express';
-import { getManagedSupabaseClient } from '../../../services/managed';
+import { getManagedCanonicalDataClient } from '../../../services/managed';
 import { isUuid } from '../../../utils/validation';
 import { createPitchDeckSlide } from '../create';
 
 /** POST /api/data/pitch-deck-slides — create a new slide row. */
 export const createPitchDeckSlideHandler = async (req: Request, res: Response): Promise<void> => {
   console.log('📥 POST /api/data/pitch-deck-slides');
-  const supabase = getManagedSupabaseClient();
-  if (!supabase) {
+  const client = getManagedCanonicalDataClient();
+  if (!client) {
     res.status(500).json({ success: false, error: 'Service unavailable' });
     return;
   }
@@ -26,7 +26,7 @@ export const createPitchDeckSlideHandler = async (req: Request, res: Response): 
     return;
   }
   try {
-    const data = await createPitchDeckSlide(supabase, {
+    const data = await createPitchDeckSlide(client, {
       pitchDeckId,
       title,
       templateKey,

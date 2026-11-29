@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { getManagedSupabaseClient, getManagedAnthropicClient } from '../../managed';
+import { getManagedCanonicalDataClient, getManagedAnthropicClient } from '../../managed';
 import { isUuid } from '../../../utils/validation';
 import { processExtractFirmProfile } from '../process-extract-firm-profile';
 
@@ -8,9 +8,9 @@ import { processExtractFirmProfile } from '../process-extract-firm-profile';
  */
 export const extractFirmProfileHandler = async (req: Request, res: Response): Promise<void> => {
   console.log('📥 POST /api/investor-extract/:investorId/extract-firm-profile');
-  const supabase = getManagedSupabaseClient();
+  const client = getManagedCanonicalDataClient();
   const anthropic = getManagedAnthropicClient();
-  if (!supabase) {
+  if (!client) {
     res.status(500).json({ success: false, error: 'Service unavailable' });
     return;
   }
@@ -27,7 +27,7 @@ export const extractFirmProfileHandler = async (req: Request, res: Response): Pr
     return;
   }
   try {
-    const data = await processExtractFirmProfile(supabase, anthropic, { userId, investorId, textBlob });
+    const data = await processExtractFirmProfile(client, anthropic, { userId, investorId, textBlob });
     console.log('📤 POST /api/investor-extract/:investorId/extract-firm-profile');
     res.status(200).json({ success: true, data });
   } catch (error) {

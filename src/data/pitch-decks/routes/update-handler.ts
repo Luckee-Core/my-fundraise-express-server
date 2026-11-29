@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { getManagedSupabaseClient } from '../../../services/managed';
+import { getManagedCanonicalDataClient } from '../../../services/managed';
 import { isUuid } from '../../../utils/validation';
 import { getPitchDeckById } from '../get-by-id';
 import { updatePitchDeck } from '../update';
@@ -12,19 +12,19 @@ export const updatePitchDeckHandler = async (req: Request, res: Response): Promi
     res.status(400).json({ success: false, error: 'Valid pitch deck id is required' });
     return;
   }
-  const supabase = getManagedSupabaseClient();
-  if (!supabase) {
+  const client = getManagedCanonicalDataClient();
+  if (!client) {
     res.status(500).json({ success: false, error: 'Service unavailable' });
     return;
   }
   try {
-    const existing = await getPitchDeckById(supabase, id);
+    const existing = await getPitchDeckById(client, id);
     if (!existing) {
       res.status(404).json({ success: false, error: 'Pitch deck not found' });
       return;
     }
     const body = req.body ?? {};
-    const data = await updatePitchDeck(supabase, id, {
+    const data = await updatePitchDeck(client, id, {
       ...(typeof body.name === 'string' ? { name: body.name } : {}),
       ...(body.status === 'draft' || body.status === 'sent' || body.status === 'archived'
         ? { status: body.status }

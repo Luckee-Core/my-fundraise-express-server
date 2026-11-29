@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { CanonicalDataClient } from '../../services/canonical-data-client/types';
 import { listBusinessContextSectionsByUserId } from '../../data/business-context-sections/list-by-user-id';
 import { listBusinessFactsByUserId } from '../../data/business-facts/list-by-user-id';
 
@@ -35,7 +35,7 @@ export const formatBusinessContextForPrompt = (
  * Loads business facts for selected section keys and formats for AI prompt injection.
  */
 export const loadBusinessContextForPrompt = async (
-  supabase: SupabaseClient,
+  client: CanonicalDataClient,
   input: LoadBusinessContextForPromptInput,
 ): Promise<LoadBusinessContextForPromptResult> => {
   const { userId, sectionKeys } = input;
@@ -43,10 +43,10 @@ export const loadBusinessContextForPrompt = async (
     return { blocks: [], formatted: '' };
   }
 
-  const sections = await listBusinessContextSectionsByUserId(supabase, userId);
+  const sections = await listBusinessContextSectionsByUserId(client, userId);
   const sectionKeySet = new Set(sectionKeys);
   const selectedSections = sections.filter((s) => sectionKeySet.has(s.sectionKey));
-  const facts = await listBusinessFactsByUserId(supabase, userId);
+  const facts = await listBusinessFactsByUserId(client, userId);
 
   const factsBySectionId = new Map<string, Array<{ factKey: string; factValue: string }>>();
   for (const fact of facts) {

@@ -1,9 +1,10 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+
+import { invokeCanonicalDataOperation } from '../../services/canonical-data-client/invoke-canonical-data-operation';
+import type { CanonicalDataClient } from '../../services/canonical-data-client/types';
 
 /** Inserts a pitch deck slide studio exchange row. */
 export const insertPitchDeckSlideStudioExchange = async (
-  supabase: SupabaseClient,
-  params: {
+  client: CanonicalDataClient, params: {
     id: string;
     userId: string;
     pitchDeckId: string;
@@ -18,24 +19,6 @@ export const insertPitchDeckSlideStudioExchange = async (
     errorMessage?: string | null;
   },
 ): Promise<void> => {
-  console.log('💾 insertPitchDeckSlideStudioExchange', { id: params.id });
-  const now = new Date().toISOString();
-  const { error } = await supabase.from('pitch_deck_slide_studio_exchanges').insert({
-    id: params.id,
-    user_id: params.userId,
-    pitch_deck_id: params.pitchDeckId,
-    slide_key: params.slideKey,
-    request_id: params.requestId,
-    response_id: params.responseId,
-    input_tokens: params.inputTokens,
-    output_tokens: params.outputTokens,
-    total_tokens: params.totalTokens,
-    credits_used: 0,
-    model_used: params.modelUsed,
-    status: params.status,
-    error_message: params.errorMessage ?? null,
-    created_at: now,
-    updated_at: now,
-  });
-  if (error) throw new Error(error.message);
+  console.log('💾 insertPitchDeckSlideStudioExchange', { params });
+  await invokeCanonicalDataOperation<void>(client, 'insertPitchDeckSlideStudioExchange', [params]);
 };
