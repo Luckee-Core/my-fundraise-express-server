@@ -9,7 +9,7 @@ My Fundraise Express exposes a machine-readable API catalog at `GET /api-docs.js
   "success": true,
   "data": {
     "version": "1.0.0",
-    "baseUrl": "http://localhost:3009",
+    "baseUrl": "http://localhost:3019",
     "responseEnvelope": "{ success: true, data } | { success: false, error: string }",
     "groups": [ … ]
   }

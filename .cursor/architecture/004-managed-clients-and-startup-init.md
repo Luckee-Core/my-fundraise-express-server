@@ -2,13 +2,13 @@
 
 ## Goal
 
-Initialize managed service clients once at server startup, then reuse them in service handlers through `getManagedSupabaseClient()` and `getManagedAnthropicClient()`.
+Initialize managed service clients once at server startup, then reuse them in service handlers through `getManagedCanonicalDataClient()` and `getManagedAnthropicClient()`.
 
 ## Managed Service Clients
 
 Use managed client accessors in service handlers and `processX()` code:
 
-- `getManagedSupabaseClient()`
+- `getManagedCanonicalDataClient()`
 - `getManagedAnthropicClient()`
 
 Do not call `createClient()` inside handlers, routers, `processX()` functions, or data-layer functions.

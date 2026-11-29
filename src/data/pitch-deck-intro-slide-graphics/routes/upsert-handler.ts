@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { getManagedSupabaseClient } from '../../../services/managed';
+import { getManagedCanonicalDataClient } from '../../../services/managed';
 import { isUuid } from '../../../utils/validation';
 import { upsertPitchDeckIntroSlideGraphic } from '../upsert';
 
@@ -9,8 +9,8 @@ export const upsertPitchDeckIntroSlideGraphicHandler = async (
   res: Response,
 ): Promise<void> => {
   console.log('📥 POST /api/data/pitch-deck-intro-slide-graphics');
-  const supabase = getManagedSupabaseClient();
-  if (!supabase) {
+  const client = getManagedCanonicalDataClient();
+  if (!client) {
     res.status(500).json({ success: false, error: 'Service unavailable' });
     return;
   }
@@ -33,7 +33,7 @@ export const upsertPitchDeckIntroSlideGraphicHandler = async (
   }
 
   try {
-    const data = await upsertPitchDeckIntroSlideGraphic(supabase, {
+    const data = await upsertPitchDeckIntroSlideGraphic(client, {
       pitchDeckId,
       slideKey,
       imageGraphicId,

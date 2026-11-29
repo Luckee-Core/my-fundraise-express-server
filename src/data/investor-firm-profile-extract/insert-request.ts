@@ -1,20 +1,11 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+
+import { invokeCanonicalDataOperation } from '../../services/canonical-data-client/invoke-canonical-data-operation';
+import type { CanonicalDataClient } from '../../services/canonical-data-client/types';
 
 /** Inserts a pending firm-profile extract request. */
 export const insertInvestorFirmProfileExtractRequest = async (
-  supabase: SupabaseClient,
-  params: { id: string; userId: string; investorId: string; content: string },
+  client: CanonicalDataClient, params: { id: string; userId: string; investorId: string; content: string },
 ): Promise<void> => {
-  console.log('💾 insertInvestorFirmProfileExtractRequest', { investorId: params.investorId });
-  const now = new Date().toISOString();
-  const { error } = await supabase.from('investor_firm_profile_extract_requests').insert({
-    id: params.id,
-    user_id: params.userId,
-    investor_id: params.investorId,
-    content: params.content,
-    status: 'pending',
-    created_at: now,
-    updated_at: now,
-  });
-  if (error) throw new Error(error.message);
+  console.log('💾 insertInvestorFirmProfileExtractRequest', { params });
+  await invokeCanonicalDataOperation<void>(client, 'insertInvestorFirmProfileExtractRequest', [params]);
 };

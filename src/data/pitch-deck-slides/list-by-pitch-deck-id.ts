@@ -1,17 +1,9 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
-import type { PitchDeckSlideRow } from './types';
+import type { PitchDeckSlideRow } from '../../model/pitch-deck-slide';
+import { invokeCanonicalDataOperation } from '../../services/canonical-data-client/invoke-canonical-data-operation';
+import type { CanonicalDataClient } from '../../services/canonical-data-client/types';
 
 /** Lists slides for a pitch deck ordered by position. */
 export const listPitchDeckSlidesByPitchDeckId = async (
-  supabase: SupabaseClient,
-  pitchDeckId: string,
-): Promise<PitchDeckSlideRow[]> => {
-  console.log('💾 listPitchDeckSlidesByPitchDeckId', { pitchDeckId });
-  const { data, error } = await supabase
-    .from('pitch_deck_slides')
-    .select('*')
-    .eq('pitch_deck_id', pitchDeckId)
-    .order('position', { ascending: true });
-  if (error) throw new Error(`Failed to fetch pitch deck slides: ${error.message}`);
-  return (data ?? []) as PitchDeckSlideRow[];
-};
+  client: CanonicalDataClient, pitchDeckId: string,
+): Promise<PitchDeckSlideRow[]> =>
+invokeCanonicalDataOperation<PitchDeckSlideRow[]>(client, 'listPitchDeckSlidesByPitchDeckId', [pitchDeckId]);

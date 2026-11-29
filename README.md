@@ -15,7 +15,7 @@ cp .env.example .env
 npm run dev
 ```
 
-Server listens on **port 3009** by default. Pair with [my-fundraise-web](https://github.com/Luckee-Core/my-fundraise-web) on port **3000**.
+Server listens on **port 3019** by default. Pair with [my-fundraise-web](https://github.com/Luckee-Core/my-fundraise-web) on port **3018**.
 
 ## Supabase SQL (run in order)
 
@@ -38,14 +38,14 @@ Apply in your Supabase SQL editor:
 ## Environment
 
 ```env
-PORT=3009
+PORT=3019
 SUPABASE_URL=
 SUPABASE_SERVICE_ROLE_KEY=
 ANTHROPIC_API_KEY=
 NODE_ENV=development
 
 # Production CORS (comma-separated origins when browsers call Express directly)
-# CORS_ORIGINS=http://localhost:3000,https://your-web-app.vercel.app
+# CORS_ORIGINS=http://localhost:3018,https://your-web-app.vercel.app
 
 # Optional graphics TSX generation:
 CURSOR_API_KEY=
@@ -55,7 +55,7 @@ CURSOR_TARGET_REPO=
 ## Health check
 
 ```bash
-curl http://localhost:3009/api/health
+curl http://localhost:3019/api/health
 ```
 
 ```json

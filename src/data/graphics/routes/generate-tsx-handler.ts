@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { getManagedSupabaseClient } from '../../../services/managed';
+import { getManagedCanonicalDataClient } from '../../../services/managed';
 import { isUuid } from '../../../utils/validation';
 import { getGraphicById } from '../get-by-id';
 import { patchGraphicGenerationMetadata } from '../patch-studio-draft';
@@ -18,13 +18,13 @@ export const generateGraphicTsxHandler = async (req: Request, res: Response): Pr
     res.status(503).json({ success: false, error: 'CURSOR_API_KEY is not configured' });
     return;
   }
-  const supabase = getManagedSupabaseClient();
-  if (!supabase) {
+  const client = getManagedCanonicalDataClient();
+  if (!client) {
     res.status(500).json({ success: false, error: 'Service unavailable' });
     return;
   }
   try {
-    const graphic = await getGraphicById(supabase, id);
+    const graphic = await getGraphicById(client, id);
     if (!graphic) {
       res.status(404).json({ success: false, error: 'Graphic not found' });
       return;
@@ -39,19 +39,21 @@ export const generateGraphicTsxHandler = async (req: Request, res: Response): Pr
       res.status(400).json({ success: false, error: 'creativeBrief is required' });
       return;
     }
-    if (typeof req.body?.creativeBrief === 'string' && req.body.creativeBrief.trim()) {
-      const metadata = { ...graphic.metadata, creativeBrief: brief };
-      await supabase.from('image_graphics').update({ metadata, updated_at: new Date().toISOString() }).eq('id', id);
-    }
-    await patchGraphicGenerationMetadata(supabase, id, { generationStatus: 'queued', generationError: null });
+    await patchGraphicGenerationMetadata(client, id, { generationStatus: 'queued', generationError: null });
     const label = `graphics-tsx ${id}`;
     const userId = typeof req.body?.userId === 'string' ? req.body.userId.trim() : '';
+    const creativeBriefFromBody =
+      typeof req.body?.creativeBrief === 'string' && req.body.creativeBrief.trim() ? brief : undefined;
     scheduleBackgroundGraphicGeneration(label, async () => {
       try {
-        await runGraphicsTsxGeneration(supabase, { graphicId: id, userId: userId || undefined });
+        await runGraphicsTsxGeneration(client, {
+          graphicId: id,
+          userId: userId || undefined,
+          creativeBrief: creativeBriefFromBody,
+        });
       } catch (error) {
         const msg = error instanceof Error ? error.message : String(error);
-        await patchGraphicGenerationMetadata(supabase, id, { generationStatus: 'failed', generationError: msg });
+        await patchGraphicGenerationMetadata(client, id, { generationStatus: 'failed', generationError: msg });
         throw error;
       }
     });

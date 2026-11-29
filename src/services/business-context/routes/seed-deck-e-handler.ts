@@ -1,12 +1,12 @@
 import type { Request, Response } from 'express';
-import { getManagedSupabaseClient } from '../../../services/managed';
+import { getManagedCanonicalDataClient } from '../../../services/managed';
 import { processSeedDeckE } from '../process-seed-deck-e';
 
 /** POST /api/business-context/seed-deck-e */
 export const seedDeckEHandler = async (req: Request, res: Response): Promise<void> => {
   console.log('📥 POST /api/business-context/seed-deck-e');
-  const supabase = getManagedSupabaseClient();
-  if (!supabase) {
+  const client = getManagedCanonicalDataClient();
+  if (!client) {
     res.status(500).json({ success: false, error: 'Service unavailable' });
     return;
   }
@@ -17,7 +17,7 @@ export const seedDeckEHandler = async (req: Request, res: Response): Promise<voi
     return;
   }
   try {
-    const data = await processSeedDeckE(supabase, {
+    const data = await processSeedDeckE(client, {
       userId,
       includePitchDeck: body.includePitchDeck === true,
     });

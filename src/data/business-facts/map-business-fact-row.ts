@@ -1,4 +1,4 @@
-import type { BusinessFact, BusinessFactRow } from './types';
+import type { BusinessFact, BusinessFactRow } from '../../model/business-fact';
 
 /** Maps a database row to API shape. */
 export const mapBusinessFactRow = (row: BusinessFactRow): BusinessFact => ({

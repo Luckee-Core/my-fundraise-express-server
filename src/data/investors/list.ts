@@ -1,19 +1,7 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
-import type { InvestorRow } from './types';
+import type { InvestorRow } from '../../model/investor';
+import { invokeCanonicalDataOperation } from '../../services/canonical-data-client/invoke-canonical-data-operation';
+import type { CanonicalDataClient } from '../../services/canonical-data-client/types';
 
-/**
- * Lists all investors ordered by created_at descending.
- */
-export const listInvestors = async (supabase: SupabaseClient): Promise<InvestorRow[]> => {
-  console.log('💾 listInvestors');
-  const { data, error } = await supabase
-    .from('investors')
-    .select('*')
-    .order('created_at', { ascending: false });
-
-  if (error) {
-    throw new Error(`Failed to fetch investors: ${error.message}`);
-  }
-
-  return (data ?? []) as InvestorRow[];
-};
+/** Lists all investors ordered by created_at descending. Storage invoke: listInvestors */
+export const listInvestors = async (client: CanonicalDataClient): Promise<InvestorRow[]> =>
+  invokeCanonicalDataOperation<InvestorRow[]>(client, 'listInvestors', []);

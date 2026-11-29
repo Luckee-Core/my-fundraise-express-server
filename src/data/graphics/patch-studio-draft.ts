@@ -1,54 +1,26 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Graphic, GraphicGenerationStatus } from './types';
-import { getGraphicById } from './get-by-id';
+import type { Graphic, GraphicGenerationStatus } from '../../model/graphic';
+import { invokeCanonicalDataOperation } from '../../services/canonical-data-client/invoke-canonical-data-operation';
+import type { CanonicalDataClient } from '../../services/canonical-data-client/types';
 
-/** Merges TSX into metadata.studioDraft for one graphic. */
+/** Merges TSX into metadata.studioDraft for one graphic. Storage invoke: patchGraphicStudioDraft */
 export const patchGraphicStudioDraft = async (
-  supabase: SupabaseClient,
+  client: CanonicalDataClient,
   graphicId: string,
   tsx: string,
-): Promise<Graphic | null> => {
-  console.log('💾 patchGraphicStudioDraft', { graphicId });
-  const prev = await getGraphicById(supabase, graphicId);
-  if (!prev) return null;
-  const metadata: Record<string, unknown> = { ...prev.metadata, studioDraft: { tsx } };
-  const updatedAt = new Date().toISOString();
-  const { error } = await supabase
-    .from('image_graphics')
-    .update({ metadata, updated_at: updatedAt })
-    .eq('id', graphicId);
-  if (error) throw new Error(error.message);
-  return getGraphicById(supabase, graphicId);
-};
+): Promise<Graphic | null> =>
+  invokeCanonicalDataOperation<Graphic | null>(client, 'patchGraphicStudioDraft', [graphicId, tsx]);
 
-/** Patches generation-related metadata fields on a graphic. */
+/** Patches generation-related metadata fields on a graphic. Storage invoke: patchGraphicGenerationMetadata */
 export const patchGraphicGenerationMetadata = async (
-  supabase: SupabaseClient,
+  client: CanonicalDataClient,
   graphicId: string,
   patch: {
     generationStatus?: GraphicGenerationStatus;
     generationError?: string | null;
     cursorAgentId?: string | null;
   },
-): Promise<Graphic | null> => {
-  console.log('💾 patchGraphicGenerationMetadata', { graphicId });
-  const prev = await getGraphicById(supabase, graphicId);
-  if (!prev) return null;
-  const metadata: Record<string, unknown> = { ...prev.metadata };
-  if (patch.generationStatus !== undefined) metadata.generationStatus = patch.generationStatus;
-  if (patch.generationError !== undefined) {
-    if (patch.generationError === null) delete metadata.generationError;
-    else metadata.generationError = patch.generationError;
-  }
-  if (patch.cursorAgentId !== undefined) {
-    if (patch.cursorAgentId === null) delete metadata.cursorAgentId;
-    else metadata.cursorAgentId = patch.cursorAgentId;
-  }
-  const updatedAt = new Date().toISOString();
-  const { error } = await supabase
-    .from('image_graphics')
-    .update({ metadata, updated_at: updatedAt })
-    .eq('id', graphicId);
-  if (error) throw new Error(error.message);
-  return getGraphicById(supabase, graphicId);
-};
+): Promise<Graphic | null> =>
+  invokeCanonicalDataOperation<Graphic | null>(client, 'patchGraphicGenerationMetadata', [
+    graphicId,
+    patch,
+  ]);

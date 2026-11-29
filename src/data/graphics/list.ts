@@ -1,14 +1,7 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Graphic, GraphicRow } from './types';
-import { mapGraphicRow } from './map-graphic-row';
+import type { Graphic } from '../../model/graphic';
+import { invokeCanonicalDataOperation } from '../../services/canonical-data-client/invoke-canonical-data-operation';
+import type { CanonicalDataClient } from '../../services/canonical-data-client/types';
 
-/** Lists all graphics (newest updated_at first). */
-export const listGraphics = async (supabase: SupabaseClient): Promise<Graphic[]> => {
-  console.log('💾 listGraphics');
-  const { data, error } = await supabase
-    .from('image_graphics')
-    .select('*')
-    .order('updated_at', { ascending: false });
-  if (error) throw new Error(error.message);
-  return (data ?? []).map((row) => mapGraphicRow(row as GraphicRow));
-};
+/** Lists all graphics (newest updated_at first). Storage invoke: listGraphics */
+export const listGraphics = async (client: CanonicalDataClient): Promise<Graphic[]> =>
+  invokeCanonicalDataOperation<Graphic[]>(client, 'listGraphics', []);

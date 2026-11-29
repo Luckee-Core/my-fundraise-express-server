@@ -1,4 +1,4 @@
-import type { PitchDeckIntroSlideGraphic, PitchDeckIntroSlideGraphicRow } from './types';
+import type { PitchDeckIntroSlideGraphic, PitchDeckIntroSlideGraphicRow } from '../../model/pitch-deck-intro-slide-graphic';
 
 /** Maps a Supabase row to the API PitchDeckIntroSlideGraphic shape. */
 export const mapPitchDeckIntroSlideGraphicRow = (

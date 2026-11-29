@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { getManagedSupabaseClient } from '../../../services/managed';
+import { getManagedCanonicalDataClient } from '../../../services/managed';
 import { createBusinessContextSection } from '../create';
 
 /** POST /api/data/business-context-sections */
@@ -8,8 +8,8 @@ export const createBusinessContextSectionHandler = async (
   res: Response,
 ): Promise<void> => {
   console.log('📥 POST /api/data/business-context-sections');
-  const supabase = getManagedSupabaseClient();
-  if (!supabase) {
+  const client = getManagedCanonicalDataClient();
+  if (!client) {
     res.status(500).json({ success: false, error: 'Service unavailable' });
     return;
   }
@@ -22,7 +22,7 @@ export const createBusinessContextSectionHandler = async (
     return;
   }
   try {
-    const data = await createBusinessContextSection(supabase, {
+    const data = await createBusinessContextSection(client, {
       userId,
       sectionKey,
       label,

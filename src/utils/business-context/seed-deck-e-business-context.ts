@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { CanonicalDataClient } from '../../services/canonical-data-client/types';
 import { createBusinessContextSection } from '../../data/business-context-sections';
 import { listBusinessContextSectionsByUserId } from '../../data/business-context-sections/list-by-user-id';
 import { upsertBusinessFact } from '../../data/business-facts';
@@ -14,17 +14,17 @@ export type SeedDeckEBusinessContextResult = {
  * Upserts sections by section_key and facts by (section, fact_key).
  */
 export const seedDeckEBusinessContext = async (
-  supabase: SupabaseClient,
+  client: CanonicalDataClient,
   userId: string,
 ): Promise<SeedDeckEBusinessContextResult> => {
   console.log('💾 seedDeckEBusinessContext', { userId });
-  const existing = await listBusinessContextSectionsByUserId(supabase, userId);
+  const existing = await listBusinessContextSectionsByUserId(client, userId);
   const sectionIdByKey = new Map(existing.map((s) => [s.sectionKey, s.id]));
 
   let sectionsCreated = 0;
   for (const section of DECK_E_SEED_SECTIONS) {
     if (sectionIdByKey.has(section.sectionKey)) continue;
-    const created = await createBusinessContextSection(supabase, {
+    const created = await createBusinessContextSection(client, {
       userId,
       sectionKey: section.sectionKey,
       label: section.label,
@@ -39,7 +39,7 @@ export const seedDeckEBusinessContext = async (
   for (const fact of DECK_E_SEED_FACTS) {
     const sectionId = sectionIdByKey.get(fact.sectionKey);
     if (!sectionId) continue;
-    await upsertBusinessFact(supabase, {
+    await upsertBusinessFact(client, {
       userId,
       sectionId,
       factKey: fact.factKey,

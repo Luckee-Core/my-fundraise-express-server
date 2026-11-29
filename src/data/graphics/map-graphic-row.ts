@@ -1,4 +1,4 @@
-import type { Graphic, GraphicRow } from './types';
+import type { Graphic, GraphicRow } from '../../model/graphic';
 
 const DEFAULT_CANVAS_W = 1080;
 const DEFAULT_CANVAS_H = 1080;

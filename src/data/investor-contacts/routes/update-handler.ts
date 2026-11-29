@@ -1,9 +1,9 @@
 import type { Request, Response } from 'express';
-import { getManagedSupabaseClient } from '../../../services/managed';
+import { getManagedCanonicalDataClient } from '../../../services/managed';
 import { isUuid } from '../../../utils/validation';
 import { getInvestorContactById } from '../get-by-id';
 import { updateInvestorContact } from '../update';
-import type { UpdateInvestorContactInput } from '../types';
+import type { UpdateInvestorContactInput } from '../../../model/investor-contact';
 
 /** PATCH /api/data/investor-contacts/:id */
 export const updateInvestorContactHandler = async (req: Request, res: Response): Promise<void> => {
@@ -13,13 +13,13 @@ export const updateInvestorContactHandler = async (req: Request, res: Response):
     res.status(400).json({ success: false, error: 'Valid contact id is required' });
     return;
   }
-  const supabase = getManagedSupabaseClient();
-  if (!supabase) {
+  const client = getManagedCanonicalDataClient();
+  if (!client) {
     res.status(500).json({ success: false, error: 'Service unavailable' });
     return;
   }
   try {
-    const existing = await getInvestorContactById(supabase, id);
+    const existing = await getInvestorContactById(client, id);
     if (!existing) {
       res.status(404).json({ success: false, error: 'Investor contact not found' });
       return;
@@ -37,7 +37,7 @@ export const updateInvestorContactHandler = async (req: Request, res: Response):
       res.status(400).json({ success: false, error: 'email cannot be empty' });
       return;
     }
-    const data = await updateInvestorContact(supabase, id, input);
+    const data = await updateInvestorContact(client, id, input);
     console.log('📤 PATCH /api/data/investor-contacts/:id');
     res.status(200).json({ success: true, data });
   } catch (error) {

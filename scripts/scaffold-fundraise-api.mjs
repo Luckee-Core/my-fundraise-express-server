@@ -212,7 +212,7 @@ SUPABASE_SERVICE_ROLE_KEY=
 ANTHROPIC_API_KEY=
 
 # Server
-PORT=3009
+PORT=3019
 NODE_ENV=development
 
 # Optional: Cursor agent TSX generation for graphics
@@ -233,7 +233,7 @@ import { startServer } from './src/services/server';
 dotenv.config();
 
 const app = express();
-const PORT = Number(process.env.PORT) || 3009;
+const PORT = Number(process.env.PORT) || 3019;
 
 setupEarlyMiddleware(app);
 app.use('/', createHealthRouter());

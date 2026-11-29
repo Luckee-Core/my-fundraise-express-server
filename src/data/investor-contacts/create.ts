@@ -1,22 +1,9 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
-import type { CreateInvestorContactInput, InvestorContactRow } from './types';
+import type { CreateInvestorContactInput, InvestorContactRow } from '../../model/investor-contact';
+import { invokeCanonicalDataOperation } from '../../services/canonical-data-client/invoke-canonical-data-operation';
+import type { CanonicalDataClient } from '../../services/canonical-data-client/types';
 
 /** Inserts a new investor contact. */
 export const createInvestorContact = async (
-  supabase: SupabaseClient,
-  input: CreateInvestorContactInput,
-): Promise<InvestorContactRow> => {
-  console.log('💾 createInvestorContact', { investorId: input.investorId });
-  const { data, error } = await supabase
-    .from('investor_contacts')
-    .insert({
-      investor_id: input.investorId,
-      name: input.name,
-      email: input.email,
-      role: input.role ?? null,
-    })
-    .select('*')
-    .single();
-  if (error) throw new Error(`Failed to create investor contact: ${error.message}`);
-  return data as InvestorContactRow;
-};
+  client: CanonicalDataClient, input: CreateInvestorContactInput,
+): Promise<InvestorContactRow> =>
+invokeCanonicalDataOperation<InvestorContactRow>(client, 'createInvestorContact', [input]);

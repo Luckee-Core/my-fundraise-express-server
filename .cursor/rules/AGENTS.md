@@ -1,4 +1,4 @@
-# Express Server Template — Agent Rules
+# My Fundraise Express — Agent Rules (express-server-template conventions)
 
 BEFORE implementing ANY feature, you MUST:
 1. Read `.cursor/architecture/README.md`.
@@ -9,6 +9,7 @@ BEFORE implementing ANY feature, you MUST:
 
 | Path | Purpose |
 |------|---------|
+| **`src/model/{entity}/`** | Table row and write-input types ([008](../architecture/008-domain-models.md)) |
 | **`src/data/{table}/`** | **CRUD only** — one folder per database table, one function per file |
 | **`src/services/{feature}/`** | Routers, handlers, `processX()` action/business logic |
 | **`src/services/middleware`**, **`health`**, **`server`** | Cross-cutting (shipped in starter) |
@@ -18,7 +19,8 @@ BEFORE implementing ANY feature, you MUST:
 
 ## Services (HTTP + business logic)
 
-- ALWAYS organize API features in `src/services/{feature}/` with `router.ts`, `routes/`, optional `config.ts` and `types.ts`.
+- Entity CRUD HTTP lives in `src/data/{table}/routes/` ([011](../architecture/011-api-data-entity-routers.md)); every new route MUST be added to the `/api-docs.json` catalog ([012](../architecture/012-api-docs-catalog.md)).
+- ALWAYS organize non-CRUD API features in `src/services/{feature}/` with `router.ts`, `routes/`, optional `config.ts` and `types.ts`.
 - MUST use router factory pattern: `createXRouter(): Router`; NEVER export a router instance directly.
 - ALWAYS keep routers thin: route definitions only, no business logic.
 - ALWAYS keep handlers in `src/services/{feature}/routes/` with one handler per file.
@@ -36,12 +38,19 @@ BEFORE implementing ANY feature, you MUST:
 
 - MUST place **only** database CRUD in `src/data/{table}/` — **one folder per table**.
 - MUST keep **one CRUD function per file** with JSDoc.
+- MUST NOT put model types in `src/data/` — use `src/model/{entity}/`.
 - MUST NOT put business rules, HTTP, or orchestration in `src/data/`.
 - NEVER inline queries in handlers or `processX()` — call data functions instead.
 
+## SQL
+
+- This repo owns **no schema** and has **no migrations** — Postgres lives in my-fundraise-storage-express-server ([009](../architecture/009-storage-api-split.md)).
+- NEVER `CREATE FUNCTION`, `CREATE TRIGGER`, or stored procedures anywhere in the system ([010](../architecture/010-no-sql-functions.md)).
+- MUST set `updated_at` in data-layer CRUD (storage `src/data/`), not in the database.
+
 ## Managed clients & edge
 
-- MUST use `getManagedSupabaseClient()` / `getManagedAnthropicClient()` when added; NEVER `createClient()` in handlers, services, or data code.
+- MUST use `getManagedCanonicalDataClient()` / `getManagedAnthropicClient()` when added; NEVER `createClient()` or direct Postgres in handlers, services, or data code.
 - MUST initialize managed clients once at startup; null-check before use → `500`.
 - Supabase edge functions MUST ONLY call Railway endpoints.
 
@@ -51,10 +60,16 @@ Use emoji prefixes: `🚀` `✅` `❌` `📥` `📤` `🤖` `💾`
 
 ## Quick reference
 
-- [001 – File & service organization](./architecture/001-file-and-service-organization.md)
-- [002 – Router factory & handler pattern](./architecture/002-router-factory-and-handler-pattern.md)
-- [003 – Data layer CRUD boundaries](./architecture/003-data-layer-crud-boundaries.md)
-- [004 – Managed clients & startup init](./architecture/004-managed-clients-and-startup-init.md)
-- [005 – Edge functions Railway-only](./architecture/005-edge-functions-railway-only.md)
-- [006 – Logging & error response standards](./architecture/006-logging-and-error-response-standards.md)
-- [007 – Starter template layout](./architecture/007-starter-template-layout.md)
+- [001 – File & service organization](../architecture/001-file-and-service-organization.md)
+- [002 – Router factory & handler pattern](../architecture/002-router-factory-and-handler-pattern.md)
+- [003 – Data layer CRUD boundaries](../architecture/003-data-layer-crud-boundaries.md)
+- [004 – Managed clients & startup init](../architecture/004-managed-clients-and-startup-init.md)
+- [005 – Edge functions Railway-only](../architecture/005-edge-functions-railway-only.md)
+- [006 – Logging & error response standards](../architecture/006-logging-and-error-response-standards.md)
+- [007 – Starter template layout](../architecture/007-starter-template-layout.md)
+- [008 – Domain models](../architecture/008-domain-models.md)
+- [009 – Storage / API split](../architecture/009-storage-api-split.md)
+- [010 – No SQL functions](../architecture/010-no-sql-functions.md)
+- [011 – Entity routers in `src/data/`](../architecture/011-api-data-entity-routers.md)
+- [012 – API docs catalog](../architecture/012-api-docs-catalog.md)
+- [013 – AI pipelines & background jobs](../architecture/013-ai-pipelines-and-background-jobs.md)

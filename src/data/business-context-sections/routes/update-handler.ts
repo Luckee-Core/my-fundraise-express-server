@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { getManagedSupabaseClient } from '../../../services/managed';
+import { getManagedCanonicalDataClient } from '../../../services/managed';
 import { isUuid } from '../../../utils/validation';
 import { updateBusinessContextSection } from '../update';
 
@@ -14,14 +14,14 @@ export const updateBusinessContextSectionHandler = async (
     res.status(400).json({ success: false, error: 'Valid section id is required' });
     return;
   }
-  const supabase = getManagedSupabaseClient();
-  if (!supabase) {
+  const client = getManagedCanonicalDataClient();
+  if (!client) {
     res.status(500).json({ success: false, error: 'Service unavailable' });
     return;
   }
   const body = req.body ?? {};
   try {
-    const data = await updateBusinessContextSection(supabase, id, {
+    const data = await updateBusinessContextSection(client, id, {
       label: typeof body.label === 'string' ? body.label.trim() : undefined,
       description:
         body.description === null || typeof body.description === 'string'

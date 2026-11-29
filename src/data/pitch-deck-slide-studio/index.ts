@@ -6,8 +6,3 @@ export { listPitchDeckSlideStudioExchangesForDeckSlide } from './list-exchanges-
 export { listPitchDeckSlideStudioExchangesChronological } from './list-exchanges-chronological';
 export { listPitchDeckSlideStudioRequestsByIds } from './list-requests-by-ids';
 export { listPitchDeckSlideStudioResponsesByIds } from './list-responses-by-ids';
-export type {
-  PitchDeckSlideStudioExchangeRow,
-  PitchDeckSlideStudioRequestRow,
-  PitchDeckSlideStudioResponseRow,
-} from './types';

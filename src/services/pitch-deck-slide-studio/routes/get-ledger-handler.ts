@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { getManagedSupabaseClient } from '../../managed';
+import { getManagedCanonicalDataClient } from '../../managed';
 import { getPitchDeckById } from '../../../data/pitch-decks';
 import { isPitchDeckSlideStudioSlideKey } from '../config';
 import { buildPitchDeckSlideStudioLedgerTurns } from '../map-pitch-deck-slide-studio-ledger';
@@ -27,18 +27,18 @@ export const getLedgerHandler = async (req: Request, res: Response): Promise<voi
     const n = parseInt(req.query.limit, 10);
     if (!Number.isNaN(n) && n > 0) limit = Math.min(n, MAX_LIMIT);
   }
-  const supabase = getManagedSupabaseClient();
-  if (!supabase) {
+  const client = getManagedCanonicalDataClient();
+  if (!client) {
     res.status(500).json({ success: false, error: 'Service unavailable' });
     return;
   }
   try {
-    const deck = await getPitchDeckById(supabase, pitchDeckId);
+    const deck = await getPitchDeckById(client, pitchDeckId);
     if (!deck) {
       res.status(404).json({ success: false, error: 'Pitch deck not found' });
       return;
     }
-    const turns = await buildPitchDeckSlideStudioLedgerTurns(supabase, pitchDeckId, slideKey, limit);
+    const turns = await buildPitchDeckSlideStudioLedgerTurns(client, pitchDeckId, slideKey, limit);
     console.log('📤 GET pitch-deck-slide-studio ledger');
     res.status(200).json({ success: true, turns });
   } catch (error) {

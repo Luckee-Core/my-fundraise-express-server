@@ -1,10 +1,11 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+
+import { invokeCanonicalDataOperation } from '../../services/canonical-data-client/invoke-canonical-data-operation';
+import type { CanonicalDataClient } from '../../services/canonical-data-client/types';
 
 /** Deletes a business fact by id. */
-export const deleteBusinessFact = async (supabase: SupabaseClient, id: string): Promise<void> => {
+export const deleteBusinessFact = async (
+  client: CanonicalDataClient, id: string,
+): Promise<void> => {
   console.log('💾 deleteBusinessFact', { id });
-  const { error } = await supabase.from('business_facts').delete().eq('id', id);
-  if (error) {
-    throw new Error(`Failed to delete business fact: ${error.message}`);
-  }
+  await invokeCanonicalDataOperation<void>(client, 'deleteBusinessFact', [id]);
 };

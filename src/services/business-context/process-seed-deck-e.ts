@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { CanonicalDataClient } from '../canonical-data-client/types';
 import { seedDeckEBusinessContext } from '../../utils/business-context/seed-deck-e-business-context';
 import { seedDeckEPitchDeck } from '../../utils/business-context/seed-deck-e-pitch-deck';
 
@@ -14,13 +14,13 @@ export type ProcessSeedDeckEResult = {
 
 /** Seeds Deck E business context and optionally the pitch deck. */
 export const processSeedDeckE = async (
-  supabase: SupabaseClient,
+  client: CanonicalDataClient,
   input: ProcessSeedDeckEInput,
 ): Promise<ProcessSeedDeckEResult> => {
-  const businessContext = await seedDeckEBusinessContext(supabase, input.userId);
+  const businessContext = await seedDeckEBusinessContext(client, input.userId);
   const result: ProcessSeedDeckEResult = { businessContext };
   if (input.includePitchDeck) {
-    result.pitchDeck = await seedDeckEPitchDeck(supabase, input.userId);
+    result.pitchDeck = await seedDeckEPitchDeck(client, input.userId);
   }
   return result;
 };

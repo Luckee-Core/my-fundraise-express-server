@@ -1,5 +1,5 @@
+import type { CanonicalDataClient } from '../canonical-data-client/types';
 import type Anthropic from '@anthropic-ai/sdk';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { randomUUID } from 'node:crypto';
 import {
   insertPitchDeckSlideStudioExchange,
@@ -28,13 +28,13 @@ const assistantTextFromStructured = (structured: Record<string, unknown>): strin
 };
 
 const loadRecentChatLines = async (
-  supabase: SupabaseClient,
+  client: CanonicalDataClient,
   pitchDeckId: string,
   slideKey: string,
   excludeRequestId: string,
 ): Promise<{ role: 'user' | 'assistant'; content: string }[]> => {
   const exchanges = await listPitchDeckSlideStudioExchangesChronological(
-    supabase,
+    client,
     pitchDeckId,
     slideKey,
     200,
@@ -52,8 +52,8 @@ const loadRecentChatLines = async (
   const requestIds = [...new Set(completed.map((ex) => ex.request_id))];
   const responseIds = completed.map((ex) => ex.response_id as string);
   const [reqRows, resRows] = await Promise.all([
-    listPitchDeckSlideStudioRequestsByIds(supabase, requestIds),
-    listPitchDeckSlideStudioResponsesByIds(supabase, responseIds),
+    listPitchDeckSlideStudioRequestsByIds(client, requestIds),
+    listPitchDeckSlideStudioResponsesByIds(client, responseIds),
   ]);
   const reqById = new Map(reqRows.map((r) => [r.id, r]));
   const resById = new Map(resRows.map((r) => [r.id, r]));
@@ -70,7 +70,7 @@ const loadRecentChatLines = async (
 };
 
 const persistExchangeOutcome = async (
-  supabase: SupabaseClient,
+  client: CanonicalDataClient,
   params: {
     userId: string;
     pitchDeckId: string;
@@ -83,9 +83,9 @@ const persistExchangeOutcome = async (
   },
 ): Promise<void> => {
   const responseId = randomUUID();
-  await insertPitchDeckSlideStudioResponse(supabase, responseId, params.structured);
+  await insertPitchDeckSlideStudioResponse(client, responseId, params.structured);
   const exchangeId = randomUUID();
-  await insertPitchDeckSlideStudioExchange(supabase, {
+  await insertPitchDeckSlideStudioExchange(client, {
     id: exchangeId,
     userId: params.userId,
     pitchDeckId: params.pitchDeckId,
@@ -99,7 +99,7 @@ const persistExchangeOutcome = async (
     status: params.status,
     errorMessage: params.errorMessage ?? null,
   });
-  await updatePitchDeckSlideStudioRequestCompletion(supabase, params.requestId, {
+  await updatePitchDeckSlideStudioRequestCompletion(client, params.requestId, {
     exchangeId,
     responseId,
     status: params.status === 'completed' ? 'completed' : 'failed',
@@ -110,18 +110,18 @@ const persistExchangeOutcome = async (
  * Persist user request, run coach AI for one slide, store response + exchange.
  */
 export const processPitchDeckSlideStudioChat = async (
-  supabase: SupabaseClient,
+  client: CanonicalDataClient,
   anthropic: Anthropic | null,
   userId: string,
   pitchDeckId: string,
   slideKey: PitchDeckSlideStudioSlideKey,
   userMessageContent: string,
 ): Promise<void> => {
-  const slideRow = await getPitchDeckSlideByDeckAndTemplateKey(supabase, pitchDeckId, slideKey);
+  const slideRow = await getPitchDeckSlideByDeckAndTemplateKey(client, pitchDeckId, slideKey);
   const slideContentJson = (slideRow?.content_json ?? {}) as Record<string, unknown>;
 
   const requestId = randomUUID();
-  await insertPitchDeckSlideStudioRequest(supabase, {
+  await insertPitchDeckSlideStudioRequest(client, {
     id: requestId,
     userId,
     pitchDeckId,
@@ -132,10 +132,10 @@ export const processPitchDeckSlideStudioChat = async (
   const fallback = 'I could not generate a detailed reply right now. Please try again in a moment.';
 
   try {
-    const recentChat = await loadRecentChatLines(supabase, pitchDeckId, slideKey, requestId);
+    const recentChat = await loadRecentChatLines(client, pitchDeckId, slideKey, requestId);
 
     if (!anthropic) {
-      await persistExchangeOutcome(supabase, {
+      await persistExchangeOutcome(client, {
         userId,
         pitchDeckId,
         slideKey,
@@ -164,7 +164,7 @@ export const processPitchDeckSlideStudioChat = async (
     });
     const structured = { content: result.response || fallback };
 
-    await persistExchangeOutcome(supabase, {
+    await persistExchangeOutcome(client, {
       userId,
       pitchDeckId,
       slideKey,
@@ -182,7 +182,7 @@ export const processPitchDeckSlideStudioChat = async (
     console.error('❌ processPitchDeckSlideStudioChat error:', e);
     const msg = e instanceof Error ? e.message : 'Unknown error';
     try {
-      await persistExchangeOutcome(supabase, {
+      await persistExchangeOutcome(client, {
         userId,
         pitchDeckId,
         slideKey,

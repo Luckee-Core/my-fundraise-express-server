@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { getManagedSupabaseClient } from '../../../services/managed';
+import { getManagedCanonicalDataClient } from '../../../services/managed';
 import { isUuid } from '../../../utils/validation';
 import { listPitchDeckIntroSlideGraphicsByPitchDeckId } from '../list-by-pitch-deck-id';
 
@@ -18,8 +18,8 @@ export const listPitchDeckIntroSlideGraphicsHandler = async (
   res: Response,
 ): Promise<void> => {
   console.log('📥 GET /api/data/pitch-deck-intro-slide-graphics');
-  const supabase = getManagedSupabaseClient();
-  if (!supabase) {
+  const client = getManagedCanonicalDataClient();
+  if (!client) {
     res.status(500).json({ success: false, error: 'Service unavailable' });
     return;
   }
@@ -30,7 +30,7 @@ export const listPitchDeckIntroSlideGraphicsHandler = async (
     return;
   }
   try {
-    const data = await listPitchDeckIntroSlideGraphicsByPitchDeckId(supabase, pitchDeckId);
+    const data = await listPitchDeckIntroSlideGraphicsByPitchDeckId(client, pitchDeckId);
     console.log('📤 GET /api/data/pitch-deck-intro-slide-graphics');
     res.status(200).json({ success: true, data });
   } catch (error) {

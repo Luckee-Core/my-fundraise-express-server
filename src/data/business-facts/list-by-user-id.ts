@@ -1,6 +1,6 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
-import { mapBusinessFactRow } from './map-business-fact-row';
-import type { BusinessFact, BusinessFactRow } from './types';
+import type { BusinessFact } from '../../model/business-fact';
+import { invokeCanonicalDataOperation } from '../../services/canonical-data-client/invoke-canonical-data-operation';
+import type { CanonicalDataClient } from '../../services/canonical-data-client/types';
 
 type ListBusinessFactsOptions = {
   sectionId?: string;
@@ -8,20 +8,7 @@ type ListBusinessFactsOptions = {
 
 /** Lists business facts for a user, optionally filtered by section. */
 export const listBusinessFactsByUserId = async (
-  supabase: SupabaseClient,
-  userId: string,
+  client: CanonicalDataClient, userId: string,
   options: ListBusinessFactsOptions = {},
-): Promise<BusinessFact[]> => {
-  console.log('💾 listBusinessFactsByUserId', { userId, sectionId: options.sectionId });
-  let query = supabase.from('business_facts').select('*').eq('user_id', userId);
-  if (options.sectionId) {
-    query = query.eq('section_id', options.sectionId);
-  }
-  const { data, error } = await query.order('sort_order', { ascending: true });
-
-  if (error) {
-    throw new Error(`Failed to list business facts: ${error.message}`);
-  }
-
-  return (data as BusinessFactRow[]).map(mapBusinessFactRow);
-};
+): Promise<BusinessFact[]> =>
+invokeCanonicalDataOperation<BusinessFact[]>(client, 'listBusinessFactsByUserId', [userId, options]);
